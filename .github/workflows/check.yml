@@ -5,7 +5,8 @@
 #          permission, no third-party actions, only curl. GitHub may pause the schedule after 60 days without
 #          activity in the repository; it emails first, and one click (Actions -> Enable workflow) turns it on.
 #          A fallback: the site runs normally whether or not this check runs.
-name: pandadev.io check
+#          [2026-12-17] Also checks https://www.gamehubjs.com/health (job: gamehubjs).
+name: pandadev.io and gamehubjs.com check
 
 on:
   schedule:
@@ -23,6 +24,15 @@ jobs:
         run: curl --fail --silent --show-error --max-time 30 --retry 3 --retry-delay 20 --retry-all-errors https://pandadev.io/api/health
       - name: The job timer is running
         run: curl --fail --silent --show-error --max-time 30 --retry 3 --retry-delay 60 --retry-all-errors https://pandadev.io/api/health/jobs
+
+  # [2026-12-17] GameHubJS (Flask on Render behind Cloudflare): a separate job, so a failed run
+  # names the site that is down. /health answers 200 JSON without touching the database.
+  gamehubjs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: www.gamehubjs.com answers
+        run: curl --fail --silent --show-error --max-time 30 --retry 3 --retry-delay 20 --retry-all-errors https://www.gamehubjs.com/health
 
 
 # END OF FILE
